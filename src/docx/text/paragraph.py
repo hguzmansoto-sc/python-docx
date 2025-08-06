@@ -167,6 +167,63 @@ class Paragraph(StoryChild):
         self.clear()
         self.add_run(text)
 
+    @property
+    def word_count(self) -> int:
+        """The number of words in this paragraph.
+        
+        Words are separated by whitespace. This count includes visible text
+        from hyperlinks but excludes tab characters and line breaks.
+        """
+        text = self.text
+        if not text:
+            return 0
+        
+        words = []
+        temp_text = text
+        temp_text = temp_text.replace('\t', ' ')
+        temp_text = temp_text.replace('\n', ' ')
+        temp_text = temp_text.replace('\r', ' ')
+        
+        for word in temp_text.split():
+            if word.strip():
+                words.append(word)
+        
+        return len(words)
+    
+    @property
+    def character_count(self) -> int:
+        """The number of characters in this paragraph including spaces.
+        
+        This count includes all visible characters, spaces, but excludes
+        tab characters and line breaks.
+        """
+        text = self.text
+        if not text:
+            return 0
+        
+        clean_text = text.replace('\t', '').replace('\n', '').replace('\r', '')
+        return len(clean_text)
+    
+    def get_text_stats(self) -> dict:
+        """Return a dictionary containing various text statistics for this paragraph.
+        
+        Returns:
+            dict: Dictionary with keys 'word_count', 'character_count', 
+                 'character_count_no_spaces', and 'paragraph_length'
+        """
+        text = self.text
+        
+        stats = {}
+        stats['word_count'] = self.word_count
+        stats['character_count'] = self.character_count
+        
+        no_spaces_text = text.replace(' ', '')
+        stats['character_count_no_spaces'] = len(no_spaces_text)
+        
+        stats['paragraph_length'] = len(text)
+        
+        return stats
+
     def _insert_paragraph_before(self):
         """Return a newly created paragraph, inserted directly before this paragraph."""
         p = self._p.add_p_before()
